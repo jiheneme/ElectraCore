@@ -4,7 +4,7 @@ Shared **Kotlin Multiplatform (KMP)** core library for the Electra mobile apps (
 
 ## Core Bricks
 
-- **Networking (REST + SSE)**: [Ktor 3](https://ktor.io/) (`ktor-client-core` in `commonMain`, `ktor-client-darwin` backed by Apple's `NSURLSession` in `iosMain`) with built-in Server-Sent Events (SSE) support for real-time updates (pricing, availability, charging session SoC).
+- **Networking (REST + SSE)**: [Ktor 3](https://ktor.io/) (`ktor-client-core` in `commonMain`, `ktor-client-darwin` backed by Apple's `NSURLSession` in `iosMain`, `ktor-client-okhttp` in `androidMain`) with built-in Server-Sent Events (SSE) support for real-time updates (pricing, availability, charging session SoC).
 - **JSON Serialization**: `kotlinx.serialization` (`ElectraJson`, resilient decoding).
 - **Async & Real-Time Streams**: `kotlinx.coroutines` (`suspend`, `Flow`, `StateFlow`).
 - **Swift Interop**: [Touchlab SKIE](https://skie.touchlab.co/) (automatically translates Kotlin `Flow`/`StateFlow` into Swift `AsyncSequence` and `sealed interface` into native Swift `enum`s).
@@ -26,8 +26,10 @@ ElectraCore/
         │   ├── async/ElectraDispatcherProvider.kt  # internal coroutine dispatchers
         │   ├── network/                            # internal Ktor, SSE, JSON + public ElectraNetworkConfig
         │   └── result/ElectraError.kt              # public typed domain errors (Swift enum via SKIE)
+        ├── androidMain/kotlin/com/electra/core/
+        │   └── network/HttpClientEngineFactory.kt  # actual OkHttp engine (Android)
         ├── iosMain/kotlin/com/electra/core/
-        │   └── network/HttpClientEngineFactory.kt  # actual Darwin (NSURLSession) engine
+        │   └── network/HttpClientEngineFactory.kt  # actual Darwin (NSURLSession) engine (iOS)
         └── commonTest/kotlin/com/electra/core/
             └── network/ElectraJsonTest.kt          # Shared unit tests
 ```
@@ -44,19 +46,23 @@ Run unit tests on the iOS Simulator and assemble the `XCFramework`:
 ```bash
 export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
 
-# Run shared unit tests on iOS Simulator
-./gradlew :shared:iosSimulatorArm64Test
+# Run shared unit tests on Android & iOS Simulator
+./gradlew :shared:testDebugUnitTest :shared:iosSimulatorArm64Test
 
-# Build Debug XCFramework (development)
+# Build Android AAR (Debug & Release)
+./gradlew :shared:assembleDebug :shared:assembleRelease
+
+# Build iOS Debug XCFramework (development)
 ./gradlew :shared:assembleElectraCoreDebugXCFramework
 
-# Build Release XCFramework (distribution)
+# Build iOS Release XCFramework (distribution)
 ./gradlew :shared:assembleElectraCoreReleaseXCFramework
 ```
 
 Generated artifacts:
-- Debug: `shared/build/XCFrameworks/debug/ElectraCore.xcframework`
-- Release: `shared/build/XCFrameworks/release/ElectraCore.xcframework`
+- Android AAR: `shared/build/outputs/aar/shared-debug.aar` / `shared-release.aar`
+- iOS Debug: `shared/build/XCFrameworks/debug/ElectraCore.xcframework`
+- iOS Release: `shared/build/XCFrameworks/release/ElectraCore.xcframework`
 
 ---
 

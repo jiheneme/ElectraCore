@@ -1,6 +1,8 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.plugin.mpp.apple.XCFramework
 
 plugins {
+    alias(libs.plugins.androidLibrary)
     alias(libs.plugins.kotlinMultiplatform)
     alias(libs.plugins.kotlinSerialization)
     alias(libs.plugins.skie)
@@ -9,6 +11,12 @@ plugins {
 kotlin {
     // Require explicit visibility modifiers on every declaration to prevent accidental public API leaks.
     explicitApi()
+
+    androidTarget {
+        compilerOptions {
+            jvmTarget.set(JvmTarget.JVM_17)
+        }
+    }
 
     val xcframeworkName = "ElectraCore"
     val xcf = XCFramework(xcframeworkName)
@@ -36,8 +44,13 @@ kotlin {
             implementation(libs.kotlinx.serialization.json)
         }
 
+        androidMain.dependencies {
+            // Native OkHttp engine for Ktor on Android (REST + SSE)
+            implementation(libs.ktor.client.okhttp)
+        }
+
         iosMain.dependencies {
-            // Native Apple NSURLSession engine for Ktor (REST + SSE)
+            // Native Apple NSURLSession engine for Ktor on iOS (REST + SSE)
             implementation(libs.ktor.client.darwin)
         }
 
@@ -46,5 +59,19 @@ kotlin {
             implementation(libs.kotlinx.coroutines.test)
             implementation(libs.ktor.client.mock)
         }
+    }
+}
+
+android {
+    namespace = "com.electra.core"
+    compileSdk = 36
+
+    defaultConfig {
+        minSdk = 24
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
     }
 }

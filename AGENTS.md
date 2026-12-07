@@ -26,8 +26,8 @@ These guardrails are **always active** for every file added or modified inside `
 - **Data + Domain + Shared ViewModel in KMP (native View only)**: use for pure state-machine screens driven by backend streams/data (SSE charging session, invoices, station details), exposing `StateFlow` / `sealed interface` via SKIE.
 
 ## 4. Build & Verification
-- Always run tests and XCFramework assembly after changes:
+- Always run Android & iOS tests and build artifacts after changes:
   ```bash
-  JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home" ./gradlew :shared:iosSimulatorArm64Test :shared:assembleElectraCoreDebugXCFramework
+  JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home" ./gradlew :shared:testDebugUnitTest :shared:iosSimulatorArm64Test :shared:assembleDebug :shared:assembleElectraCoreDebugXCFramework
   ```
 - Confirm `BUILD SUCCESSFUL` with **zero SKIE collision warnings** (any Ktor/framework warning indicates a public API leak).
