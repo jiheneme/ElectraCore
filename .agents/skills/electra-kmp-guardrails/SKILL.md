@@ -11,25 +11,29 @@ description: >-
 
 Follow this checklist whenever adding or modifying Kotlin code in `ElectraCore`.
 
-## 1. Package & Layer Structure
+## 1. Package-by-Feature & Layer Structure
 
-Organize every feature cleanly under `shared/src/commonMain/kotlin/com/electra/core/`:
+Organize every feature under `shared/src/commonMain/kotlin/com/electra/core/features/<feature>/` while keeping `ElectraCoreSDK` minimal and closed for modification (OCP):
 
 ```text
 com/electra/core/
-├── core/
-│   ├── async/           # internal ElectraDispatcherProvider
-│   ├── network/         # internal Ktor, SSE, JSON (only ElectraNetworkConfig is public)
-│   └── result/          # public ElectraError (sealed interface)
-├── domain/
-│   ├── model/           # public pure Kotlin models (no @Serializable, no Ktor)
-│   ├── repository/      # public repository interfaces
-│   └── usecase/         # public use case interfaces + internal implementations
-├── data/
-│   ├── remote/          # internal DTOs (@Serializable) + Ktor/SSE remote data sources
-│   ├── mapper/          # internal DTO -> Domain mappers
-│   └── repository/      # internal *RepositoryImpl implementing domain interfaces
-└── presentation/        # (optional, only for shared-ViewModel features) public State + ViewModel
+├── ElectraCoreSDK.kt                  # Public core infrastructure facade (NEVER add features here)
+├── async/                             # internal ElectraDispatcherProvider
+├── network/                           # internal Ktor, SSE, JSON (only ElectraNetworkConfig is public)
+├── presentation/                      # public ElectraViewModel base class (scope + clear())
+├── result/                            # public ElectraError (sealed interface)
+└── features/
+    └── <feature>/                     # e.g. stationsearch, chargingsession, billing
+        ├── <Feature>Feature.kt        # public entry point taking ElectraCoreSDK (OCP)
+        ├── domain/
+        │   ├── model/                 # public pure Kotlin models (no @Serializable, no Ktor)
+        │   ├── repository/            # public repository interfaces
+        │   └── usecase/               # public use case interfaces + internal implementations
+        ├── data/
+        │   ├── remote/                # internal DTOs (@Serializable) + Ktor/SSE remote data sources
+        │   ├── mapper/                # internal DTO -> Domain mappers
+        │   └── repository/            # internal *RepositoryImpl implementing domain interfaces
+        └── presentation/              # (optional, for shared-ViewModel features) public State + ViewModel
 ```
 
 ## 2. Visibility & DIP Checklist
@@ -39,8 +43,8 @@ Before considering any code change complete, verify every item:
 1. **No framework types in `public` signatures**:
    - Never expose `io.ktor.client.HttpClient`, `HttpResponse`, `kotlinx.serialization.json.Json`, `KSerializer`, or `CoroutineDispatcher` in any `public` class, property, constructor, or function.
 2. **Contracts are `public`, implementations are `internal`**:
-   - Domain interfaces (`StationRepository`, `GetStationsUseCase`) → `public`.
-   - Implementations (`StationRepositoryImpl`, `DefaultGetStationsUseCase`, `StationsRemoteDataSource`, DTOs, mappers) → `internal`.
+   - Domain interfaces (`StationRepository`, `SearchStationsUseCase`) → `public`.
+   - Implementations (`StationRepositoryImpl`, `SearchStationsUseCaseImpl`, `StationsRemoteDataSource`, DTOs, mappers) → `internal`.
 3. **Host app cannot mutate internals**:
    - `ElectraCoreSDK` exposes only `public constructor(config: ElectraNetworkConfig)` and public domain contracts/factories.
    - Alternate constructors for dependency injection in tests must be `internal constructor(...)`.

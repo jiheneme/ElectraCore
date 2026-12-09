@@ -117,5 +117,5 @@ sdk.close()
 
 ### Architecture Boundary (iOS + KMP)
 
-- **KMP = Data + Domain only (Native Swift `@Observable` ViewModel)**: use for screens tightly coupled to iOS SDKs (Mapbox, `CoreLocation`, Apple Pay).
-- **KMP = Data + Domain + Shared ViewModel (Native SwiftUI View only)**: use for state-machine screens driven by backend streams/data (SSE charging session, invoices, station details), consuming `StateFlow` in Swift with `for await` thanks to SKIE.
+- **KMP = Data + Domain only (Native ViewModel)**: use for screens tied to OS lifecycle, system APIs/permissions, strict performance constraints (high-frequency updates, custom rendering), or security requirements where each OS should retain full control.
+- **KMP = Data + Domain + Shared ViewModel (Native View only)**: use for standard backend-driven screens (search, filters, lists, details, forms), consuming `StateFlow` in Swift with `for await` thanks to SKIE.
